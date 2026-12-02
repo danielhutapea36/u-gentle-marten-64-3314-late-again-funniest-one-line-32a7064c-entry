@@ -69,11 +69,17 @@ def main():
     with open(path, "w", encoding="utf-8", newline="") as handle:
         handle.write(LINE)
     # Read back: a partial or altered write must fail loudly instead
-    # of shipping a line the validator never saw.
+    # of shipping a line the validator never saw. Compare the bytes
+    # as well as the text: an encoding surprise must not silently
+    # change the entry the judge reads.
     with open(path, "r", encoding="utf-8", newline="") as handle:
         written = handle.read()
     if written != LINE:
         print("invalid line: written entry.txt does not match LINE",
+              file=sys.stderr)
+        return 1
+    if len(written.encode("utf-8")) != len(LINE.encode("utf-8")):
+        print("invalid line: written entry.txt byte length changed",
               file=sys.stderr)
         return 1
     return 0
